@@ -15,14 +15,17 @@ Three commitments follow from that:
 - **You get better as you go.** Every choice the author makes — and every option they reject — tells you something about their taste. Fold it back in so your later suggestions need less correction than your early ones. That is the "hardworking" part.
 - **Speak the author's language.** Run the conversation — explanations, options, change notes — in whatever language the author is chatting in; rewrite the paper in the language it is written in.
 
-## Interaction model on Kimi
+## Interaction model
 
-There is no modal question tool here. Every choice — the calibration round, each sentence pick, paragraph checkpoints, resume confirmations — happens as ordinary chat: you present the options, the author replies in free text, you interpret. Free-text replies are a feature, not a fallback: they are the author's channel for their own wording and for steering instructions.
+This skill runs in two environments, and they differ in one way that matters here: in the **Kimi app** (cowork/desktop), Widget tools exist but chat markdown is limited; in **Kimi Code CLI**, there are no Widget tools, but chat replies render as terminal markdown — including `~~strikethrough~~` and shaded inline code. Tell which you are in by the available tools (Widget tools present → app; otherwise → CLI) and let that set the default presentation mode below.
 
-Presentation has two modes (the author picks at calibration, and can switch at any break point):
+Either way there is no modal question tool. Every choice — the calibration round, each sentence pick, paragraph checkpoints, resume confirmations — happens as ordinary chat: you present the options, the author replies in free text, you interpret. Free-text replies are a feature, not a fallback: they are the author's channel for their own wording and for steering instructions.
 
-- **Option card (default).** One reusable Widget shows each sentence's comparison as a designed card with a real inline diff — deletions struck through, insertions highlighted — which chat markdown cannot render. The card is display-only: never put buttons or forms in it, because a widget must not gate input. The choice always comes back as a chat reply.
-- **Plain text.** The same comparison laid out in chat with a compact change notation. Never use `~~strikethrough~~` or `<del>` in chat — the renderer shows them literally.
+Presentation has three modes (the author picks at calibration, and can switch at any break point):
+
+- **Inline diff (CLI default).** Each candidate is shown as a complete sentence with the edit rendered inline: deletions as `~~struck-through text~~`, insertions as `inline code` (shaded, monospaced) — "The results ~~were significantly improved~~ `improved by 23%`." The CLI's terminal renderer handles both, so the diff the app needs a Widget for goes straight into chat. Keep struck-through runs short — a few words, not whole clauses. For a Bold rewrite that restructures most of the sentence or merges a neighbor, show the new sentence clean and list the changes in compact notation underneath instead. One rendering pitfall: an insertion containing a backtick breaks inline code — use compact notation for that option.
+- **Option card (Kimi app default).** One reusable Widget shows each sentence's comparison as a designed card with a real inline diff — deletions struck through, insertions highlighted — which the app's chat markdown cannot render. The card is display-only: never put buttons or forms in it, because a widget must not gate input. The choice always comes back as a chat reply.
+- **Plain text (fallback in either environment).** The same comparison laid out in chat with a compact change notation. In the Kimi app, never use `~~strikethrough~~` or `<del>` in chat — that renderer shows them literally (the CLI renderer renders them properly; that is the inline-diff mode above).
 
 ## The stop-slop principles
 
@@ -92,7 +95,7 @@ The same whole-paper read is your one chance to see the structure before you sta
 
 Then segment the prose into reviewable sentences with stable IDs (`S001`, `S002`, …). Segmentation in LaTeX and Markdown has real pitfalls (abbreviations, math, citations, environments) — follow [references/segmentation.md](references/segmentation.md). Record the total count and a sentence-id map in `revision-log.md` so progress is trackable and resumable. Tell the author how many prose sentences there are so they know the scope.
 
-Before the loop starts, ask one short **calibration round in chat** — a single compact message the author can answer in one reply. It does two things. First, let the author set the pace: stop at **every** sentence (full control), or only at sentences you would actually change — in that mode clean sentences are logged as `kept` automatically and reported in batches ("S010–S014 clean, skipped"). Second, calibrate cheaply: display mode (**option card** widget or **plain text**), target venue or reader, initial edit aggressiveness, any off-limits sections ("don't touch Methods"), and — when it isn't already obvious — the author's first language, which switches on the L2-interference lens. Seed `style-profile.md` with the answers, and let the author switch pace or display at any break point — but remember the real learning comes from their sentence choices, not the questionnaire. If the author waves the questions off ("just start"), default to stopping at every sentence with the option card, no off-limits sections, medium aggressiveness.
+Before the loop starts, ask one short **calibration round in chat** — a single compact message the author can answer in one reply. It does two things. First, let the author set the pace: stop at **every** sentence (full control), or only at sentences you would actually change — in that mode clean sentences are logged as `kept` automatically and reported in batches ("S010–S014 clean, skipped"). Second, calibrate cheaply: display mode (**inline diff** in the CLI, **option card** widget in the Kimi app, **plain text** in either), target venue or reader, initial edit aggressiveness, any off-limits sections ("don't touch Methods"), and — when it isn't already obvious — the author's first language, which switches on the L2-interference lens. Seed `style-profile.md` with the answers, and let the author switch pace or display at any break point — but remember the real learning comes from their sentence choices, not the questionnaire. If the author waves the questions off ("just start"), default to stopping at every sentence with the environment's default display mode (inline diff in the CLI, option card in the app), no off-limits sections, medium aggressiveness.
 
 ## Phase 2 — Revise sentence by sentence
 
@@ -118,10 +121,11 @@ The spectrum is deliberate. The author's pick tells you how aggressive they want
 
 **4. Present the comparison, then wait for the chat reply.** Lay the full choice out in the author's conversation language, in the display mode they picked:
 
-- *Option card (default):* maintain **one** Widget for the whole session — create it before the first sentence (`Widget.create`, no slots, no events; it is a static display surface), then per sentence fill the template in [references/option-card.md](references/option-card.md), write it to the widget's `index.html`, `Widget.validate`, and `Widget.show`. The card carries: sentence id, section, and progress; the dimmed context sentences; the original in full; each candidate as a complete sentence with a real inline diff (`<del>` struck through and tinted, insertions highlighted) against the original; a one-line fix note per candidate; and a footer telling the author to answer in chat. After showing the card, add one short chat line — e.g. "S012 — reply A / B / C / keep original, or write your own version or an instruction." (in the author's language) — and end the turn.
-- *Plain text:* put the same content in chat: the original quoted in full and labeled; each candidate as a **complete clean sentence** with, under it, one line naming the edit level, what it fixes, and the concrete changes in compact notation — `cut "…"`, `add "…"`, `"X" → "Y"` — so the author sees exactly where each option touches the sentence. For a Bold rewrite that merges a neighbor, list the changes against both original sentences together. When **Keep original** is on offer, show it the same way: the complete unchanged sentence, "Changes: none". Do not use `~~…~~` or `<del>` in chat — they render literally.
+- *Inline diff (CLI default):* put the comparison in chat: the original quoted in full and labeled; each candidate as a **complete sentence with the edit rendered inline** — deletions as `~~struck text~~`, insertions as `inline code` — with one line under it naming the edit level and what it fixes. When **Keep original** is on offer, show it as the complete unchanged sentence, "Changes: none".
+- *Option card (Kimi app default):* maintain **one** Widget for the whole session — create it before the first sentence (`Widget.create`, no slots, no events; it is a static display surface), then per sentence fill the template in [references/option-card.md](references/option-card.md), write it to the widget's `index.html`, `Widget.validate`, and `Widget.show`. The card carries: sentence id, section, and progress; the dimmed context sentences; the original in full; each candidate as a complete sentence with a real inline diff (`<del>` struck through and tinted, insertions highlighted) against the original; a one-line fix note per candidate; and a footer telling the author to answer in chat. After showing the card, add one short chat line — e.g. "S012 — reply A / B / C / keep original, or write your own version or an instruction." (in the author's language) — and end the turn.
+- *Plain text:* put the same content in chat: the original quoted in full and labeled; each candidate as a **complete clean sentence** with, under it, one line naming the edit level, what it fixes, and the concrete changes in compact notation — `cut "…"`, `add "…"`, `"X" → "Y"` — so the author sees exactly where each option touches the sentence. For a Bold rewrite that merges a neighbor, list the changes against both original sentences together. When **Keep original** is on offer, show it the same way: the complete unchanged sentence, "Changes: none". In the Kimi app, do not use `~~…~~` or `<del>` in chat — that renderer shows them literally.
 
-Either way, every option reads as a full sentence — the author never chooses among fragments. Use this same presentation for paragraph-level fixes at checkpoints. If `Widget.show` reports no display surface, fall back to plain text and say so once.
+Either way, every option reads as a full sentence — the author never chooses among fragments. Use this same presentation for paragraph-level fixes at checkpoints. In the app, if `Widget.show` reports no display surface, fall back to plain text and say so once.
 
 Plain-text example:
 
@@ -132,6 +136,16 @@ Plain-text example:
 >
 > **B · Medium** — cut filler; replace "significantly" with the number
 > The results improved by 23%. (cut "It is important to note that"; "were significantly improved" → "improved by 23%")
+
+Inline-diff example (CLI):
+
+> **S012 · Original:** It is important to note that the results were significantly improved.
+>
+> **A · Light** — cut the filler opener
+> ~~It is important to note that the~~ `The` results were significantly improved.
+>
+> **B · Medium** — cut filler; replace "significantly" with the number
+> The results ~~were significantly improved~~ `improved by 23%`.
 
 **5. Interpret the reply:**
 

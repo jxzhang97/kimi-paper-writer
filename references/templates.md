@@ -84,7 +84,7 @@ _Initial read (before any choices), then updated as the author selects._
 
 ## Session settings
 - Pacing: <every sentence / flag-only (clean sentences auto-kept)>
-- Display: <option card (Widget) / plain text>
+- Display: <inline diff (CLI) / option card (Widget, Kimi app) / plain text>
 - Calibration: <target venue/reader; off-limits sections; initial aggressiveness>
 - L1 / interference lens: <author's first language if not English — switches on the L2 lens; else off>
 
